@@ -9,12 +9,8 @@ def get_products_collection():
 
 
 def insert_demo_products():
-    # Insert demo products if collection is empty
+    # Insert missing demo products without creating duplicates
     collection = get_products_collection()
-
-    if collection.count_documents({}) > 0:
-        print("MongoDB products already exist.")
-        return
 
     products = [
         {
@@ -119,8 +115,21 @@ def insert_demo_products():
         }
     ]
 
-    collection.insert_many(products)
-    print("10 demo products inserted into MongoDB.")
+    existing_names = {
+        product["name"]
+        for product in collection.find({}, {"name": 1})
+    }
+
+    missing_products = [
+        product for product in products
+        if product["name"] not in existing_names
+    ]
+
+    if missing_products:
+        collection.insert_many(missing_products)
+        print(f"{len(missing_products)} missing products inserted.")
+    else:
+        print("All 10 demo products already exist.")
 
 
 def get_all_mongo_products():
@@ -141,6 +150,7 @@ def search_products_by_characteristic(field, value):
     return list(collection.find({
         f"characteristics.{field}": value
     }))
+
 
 def update_mongo_product_price(product_id, new_price):
     # Update product price

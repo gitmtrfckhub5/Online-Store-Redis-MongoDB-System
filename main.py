@@ -265,19 +265,7 @@ def main():
     for product in products:
         print(product)
 
-    # Update product price
-    print("\nUpdating product price:")
-    product_id = products[0]["_id"]
-    update_mongo_product_price(str(product_id), 1100)
 
-    # Delete a product
-    print("\nDeleting a product:")
-    all_products = get_all_mongo_products()
-    product_to_delete = all_products[-1]
-    delete_mongo_product(str(product_to_delete["_id"]))
-
-    # Display products after changes
-    print("\nProducts after update and deletion:")
     for product in get_all_mongo_products():
         print(product)
 
